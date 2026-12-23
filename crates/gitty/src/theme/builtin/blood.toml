@@ -1,0 +1,62 @@
+# Blood (orhun/batatui, src/theme.blood). batatui has no green or blue; sage and periwinkle
+# stand in for them.
+name = "blood"
+kind = "dark"
+# Like batatui: changed lines keep the ink background with only a faint tint, and the
+# colour moves into the text, gutter and line numbers instead of heavy row slabs.
+row_alpha = 0.06
+
+[palette]
+bg = "#14090e"       # ink
+panel = "#290e19"    # wine
+fg = "#ffeee2"       # cream
+muted = "#c8919a"
+subtle = "#99718a"
+accent = "#ff6375"   # coral
+border = "#58162b"
+red = "#e32646"      # scarlet
+green = "#a8d08d"    # sage (not in batatui)
+yellow = "#ffcf80"
+blue = "#9fb4ff"     # periwinkle (not in batatui)
+magenta = "#f08fb4"
+cyan = "#8fd3c6"
+orange = "#ffb49b"   # peach
+
+[ui]
+selection = "#811331"          # garnet, batatui's active row
+selection_inactive = "#3a1424"
+badge_head_fg = "#ffeee2"
+badge_head_bg = "#811331"
+
+[diff]
+add_fg = "#a8d08d"
+del_fg = "#ff6375"
+add_gutter = "#2b3324"
+del_gutter = "#3a1020"
+lineno_add = "#a8d08d"
+lineno_del = "#ff6375"
+add_emph = "#33452a"
+del_emph = "#5a1526"
+hunk_bg = "#14090e"
+hunk_fg = "#9fb4ff"
+
+[syntax]
+keyword = "#ff6375"
+string = "#ffcf80"
+comment = { fg = "#99718a", italic = true }
+function = "#ffb49b"
+type = "#f0ced0"
+constant = "#ff6171"
+number = "#ff6171"
+operator = "subtle"
+variable = "fg"
+property = "#f0ced0"
+punctuation = "subtle"
+attribute = "#f08fb4"
+tag = "#ff6375"
+label = "#ffb49b"
+module = "#f0ced0"
+constructor = "#ffb49b"
+macro = "#e32646"
+escape = "#8fd3c6"
+embedded = "fg"

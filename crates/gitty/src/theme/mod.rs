@@ -16,7 +16,7 @@ use ratatui::style::{Color, Modifier, Style};
 
 use color::Rgb;
 
-pub const BUILTIN_NAMES: [&str; 23] = [
+pub const BUILTIN_NAMES: [&str; 24] = [
     "github-dark",
     "github-light",
     "rose-pine",
@@ -40,9 +40,10 @@ pub const BUILTIN_NAMES: [&str; 23] = [
     "everforest-dark",
     "ayu-mirage",
     "nightfox",
+    "blood",
 ];
 
-const BUILTINS: [&str; 23] = [
+const BUILTINS: [&str; 24] = [
     include_str!("builtin/github-dark.toml"),
     include_str!("builtin/github-light.toml"),
     include_str!("builtin/rose-pine.toml"),
@@ -66,6 +67,7 @@ const BUILTINS: [&str; 23] = [
     include_str!("builtin/everforest-dark.toml"),
     include_str!("builtin/ayu-mirage.toml"),
     include_str!("builtin/nightfox.toml"),
+    include_str!("builtin/blood.toml"),
 ];
 
 const DEFAULT_EMPH_ALPHA: f32 = 0.25;

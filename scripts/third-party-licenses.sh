@@ -15,6 +15,7 @@ onig=$(cargo metadata --format-version 1 | python3 -c 'import json,sys; m=json.l
   printf '\n## Colour themes\n\nThe built-in themes reproduce the palettes of these projects:\n\n'
   cat <<'THEMES'
 - Ayu: https://github.com/ayu-theme/ayu-colors (MIT, Copyright (c) Konstantin Pschera)
+- Blood: https://github.com/orhun/batatui (MIT, Copyright (c) 2016-2022 Florian Dehau, Copyright (c) 2023-2025 The Ratatui Developers)
 - Catppuccin: https://github.com/catppuccin/catppuccin (MIT, Copyright (c) 2021 Catppuccin)
 - Dracula: https://github.com/dracula/dracula-theme (MIT)
 - Everforest: https://github.com/sainnhe/everforest (MIT, Copyright (c) 2019 sainnhe)

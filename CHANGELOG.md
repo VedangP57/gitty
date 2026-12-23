@@ -6,6 +6,12 @@ All notable changes to gitty are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A `blood` theme with the palette of batatui, the Blood port of Ratatui: ink background,
+  wine panels, cream text, coral accent and a garnet selection. Changed lines in diffs keep the
+  background with a faint tint and carry their colour in the text, gutter and line numbers.
+
 ## [0.2.0] - 2026-10-19
 
 ### Added
