@@ -6,6 +6,8 @@ All notable changes to gitty are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
 ### Changed
 
 - Building gitty from source now needs Rust 1.95 or newer (was 1.90), for gix 0.91.
@@ -171,7 +173,8 @@ The first public release.
 - Automatic tuning of large repositories (commit-graph, untracked cache, fsmonitor where git
   supports it), reverted exactly by `gitty untune`.
 
-[Unreleased]: https://github.com/VedangP57/gitty/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/VedangP57/gitty/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/VedangP57/gitty/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/VedangP57/gitty/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/VedangP57/gitty/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/VedangP57/gitty/compare/v0.1.1...v0.1.2
