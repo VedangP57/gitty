@@ -124,7 +124,7 @@ impl Handle {
         let cache = cache_slot.as_mut().expect("just set");
         let res = plat.for_each_to_obtain_tree_with_cache(new, cache, |ch| {
             if ch.entry_mode().is_tree() {
-                return Ok::<_, gix::Exn>(gix::object::tree::diff::Action::Continue(()));
+                return Ok::<_, gix::Error>(gix::object::tree::diff::Action::Continue(()));
             }
             let mode = |m: gix::object::tree::EntryMode| m.value() as u32;
             let fc = match ch {
@@ -159,14 +159,14 @@ impl Handle {
                         new_mode: mode(entry_mode),
                     }
                 }
-                Change::Rewrite { source_location, source_entry_mode, source_id, entry_mode, id, location, copy, diff, .. } => {
+                Change::Rewrite { source_location, source_entry_mode, source_id, entry_mode, id, location, copy, similarity, .. } => {
                     FileChange {
                         path: location.to_string(),
                         old_path: Some(source_location.to_string()),
                         status: if copy {
                             FileStatus::Copied
                         } else {
-                            FileStatus::Renamed { similarity: diff.map(|d| (d.similarity * 100.0).round() as u8) }
+                            FileStatus::Renamed { similarity: similarity.map(percent) }
                         },
                         old_blob: Some(BlobId::from_oid(&source_id)),
                         new_blob: Some(BlobId::from_oid(&id)),
@@ -208,4 +208,11 @@ impl Handle {
 
 pub(crate) fn is_binary(d: &[u8]) -> bool {
     d[..d.len().min(8000)].contains(&0)
+}
+
+/// A rename's similarity as a rounded percentage, as gitty showed it before gix 0.91 (gix's own
+/// `percentage()` rounds down, as git does).
+fn percent(s: gix::diff::rewrites::Similarity) -> u8 {
+    let max = u32::from(gix::diff::rewrites::Similarity::MAX_SCORE);
+    ((u32::from(s.score()) * 100 + max / 2) / max) as u8
 }

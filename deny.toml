@@ -1,0 +1,23 @@
+# cargo-deny: `cargo deny check advisories bans sources`. Licences are checked by cargo-about
+# (about.toml, scripts/third-party-licenses.sh), so `[licenses]` is left out here.
+#
+# RustSec does not list every gix advisory (some are only on gitoxide's GitHub page), so a green
+# run is not "no known vulnerabilities" for gix: check its releases when updating it.
+
+[graph]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "workspace"
+unsound = "all"
+ignore = []
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

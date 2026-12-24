@@ -28,18 +28,33 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
       - name: git identity for test fixtures
         run: |
           git config --global user.name "gitty CI"
           git config --global user.email "ci@example.com"
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace --no-fail-fast
+      # nextest kills a hung test after 2 minutes (.config/nextest.toml); it does not run doctests
+      - run: cargo nextest run --workspace --locked --profile ci
+      - run: cargo test --workspace --doc --locked
 
   msrv:
-    name: build on the minimum Rust (1.90)
+    name: build on the minimum Rust (1.95)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@1.90
+      - uses: dtolnay/rust-toolchain@1.95
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --locked
+
+  deny:
+    # its own job: it fetches the advisory database, so a network outage fails only this check
+    name: dependency advisories and sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories bans sources

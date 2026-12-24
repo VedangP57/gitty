@@ -6,9 +6,8 @@ gitty is MIT licensed (see LICENSE). The binary also contains the software below
 
 gitty is built from these crates (grouped by license):
 
-- MIT License (233)
+- MIT License (232)
 - Apache License 2.0 (4)
-- BSD 3-Clause "New" or "Revised" License (2)
 - ISC License (2)
 - zlib License (2)
 - Creative Commons Zero v1.0 Universal (1)
@@ -229,7 +228,7 @@ Used by:
 ### Apache License 2.0
 
 Used by:
-- [gix-imara-diff 0.3.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-imara-diff 0.3.4](https://github.com/GitoxideLabs/gitoxide)
 
 ```text
                               Apache License
@@ -725,104 +724,6 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-
-```
-
-### BSD 3-Clause "New" or "Revised" License
-
-Used by:
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
-
-```text
-// Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
-//
-// Redistribution and use in source and binary forms, with or without
-// modification, are permitted provided that the following conditions are met:
-//
-// 1. Redistributions of source code must retain the above copyright notice, this
-//    list of conditions and the following disclaimer.
-//
-// 2. Redistributions in binary form must reproduce the above copyright notice,
-//    this list of conditions and the following disclaimer in the documentation
-//    and/or other materials provided with the distribution.
-//
-// 3. Neither the name of the copyright holder nor the names of its
-//    contributors may be used to endorse or promote products derived from
-//    this software without specific prior written permission.
-//
-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-// OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-/// The PUA code points special-cased in the GB18030 encoder.
-pub(crate) static GB18030_2022_OVERRIDE_PUA: [u16; 18] = [
-    0xE78D, 0xE78E, 0xE78F, 0xE790, 0xE791, 0xE792, 0xE793, 0xE794, 0xE795, 0xE796, 0xE81E, 0xE826,
-    0xE82B, 0xE82C, 0xE832, 0xE843, 0xE854, 0xE864,
-];
-
-/// The bytes corresponding to the PUA code points special-cased in the GB18030 encoder.
-pub(crate) static GB18030_2022_OVERRIDE_BYTES: [[u8; 2]; 18] = [
-    [0xA6, 0xD9],
-    [0xA6, 0xDA],
-    [0xA6, 0xDB],
-    [0xA6, 0xDC],
-    [0xA6, 0xDD],
-    [0xA6, 0xDE],
-    [0xA6, 0xDF],
-    [0xA6, 0xEC],
-    [0xA6, 0xED],
-    [0xA6, 0xF3],
-    [0xFE, 0x59],
-    [0xFE, 0x61],
-    [0xFE, 0x66],
-    [0xFE, 0x67],
-    [0xFE, 0x6D],
-    [0xFE, 0x7E],
-    [0xFE, 0x90],
-    [0xFE, 0xA0],
-];
-
-```
-
-### BSD 3-Clause "New" or "Revised" License
-
-Used by:
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
-
-```text
-Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ```
 
@@ -1434,7 +1335,10 @@ SOFTWARE.
 
 Used by:
 - [lock_api 0.4.14](https://github.com/Amanieu/parking_lot)
+- [lock_api 0.5.0](https://github.com/Amanieu/parking_lot)
 - [parking_lot 0.12.5](https://github.com/Amanieu/parking_lot)
+- [parking_lot 0.13.0](https://github.com/Amanieu/parking_lot)
+- [parking_lot_core 0.10.0](https://github.com/Amanieu/parking_lot)
 - [parking_lot_core 0.9.12](https://github.com/Amanieu/parking_lot)
 - [rustc_version 0.4.1](https://github.com/djc/rustc-version-rs)
 
@@ -1606,40 +1510,6 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [heapless 0.8.0](https://github.com/rust-embedded/heapless)
-
-```text
-Copyright (c) 2017 Jorge Aparicio
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-### MIT License
-
-Used by:
 - [sha1dc 0.1.5](https://github.com/srijs/sha1dc)
 
 ```text
@@ -1672,39 +1542,6 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-```
-
-### MIT License
-
-Used by:
-- [stable_deref_trait 1.2.1](https://github.com/storyyeller/stable_deref_trait)
-
-```text
-Copyright (c) 2017 Robert Grosse
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 ```
 
 ### MIT License
@@ -1781,112 +1618,10 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [core_detect 1.0.0](https://github.com/thomcc/core_detect)
-
-```text
-Copyright (c) 2017-2020 The Rust Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-### MIT License
-
-Used by:
 - [bytes 1.12.1](https://github.com/tokio-rs/bytes)
 
 ```text
 Copyright (c) 2018 Carl Lerche
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-### MIT License
-
-Used by:
-- [hash32 0.3.1](https://github.com/japaric/hash32)
-
-```text
-Copyright (c) 2018 Jorge Aparicio
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-### MIT License
-
-Used by:
-- [autocfg 1.5.1](https://github.com/cuviper/autocfg)
-
-```text
-Copyright (c) 2018 Josh Stone
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2415,7 +2150,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [libc 0.2.190](https://github.com/rust-lang/libc)
+- [libc 0.2.192](https://github.com/rust-lang/libc)
 
 ```text
 Copyright (c) The Rust Project Developers
@@ -2453,41 +2188,6 @@ Used by:
 
 ```text
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-### MIT License
-
-Used by:
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
-- [multiversion_no_op 1.0.0](https://github.com/hsivonen/multiversion_no_op)
-
-```text
-Copyright Mozilla Foundation
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2669,7 +2369,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [faster-hex 0.10.1](https://github.com/NervosFoundation/faster-hex)
+- [faster-hex 2.1.0](https://github.com/nervosnetwork/faster-hex)
 
 ```text
 MIT License
@@ -2693,6 +2393,28 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Third-party notices
+-------------------
+
+This distribution includes code derived from the following MIT-licensed projects.
+Their copyright and permission notices are included with this distribution:
+
+* stdsimd (SIMD encoding), The Rust Project Developers:
+  https://github.com/rust-lang/stdsimd
+  See LICENSE-THIRD-PARTY/Rust Project Developers.
+  stdsimd offers MIT or Apache-2.0; the included work is used under MIT.
+* fast-hex (SIMD decoding), Zach Bjornson:
+  https://github.com/zbjornson/fast-hex
+  See LICENSE-THIRD-PARTY/fast-hex.
+
+* const-hex (saturating nibble mapping):
+  https://github.com/DaniPopes/const-hex
+  See LICENSE-THIRD-PARTY/const-hex.
+
+* vsimd (ALSW hex decoding), Nugine:
+  https://github.com/Nugine/simd
+  See LICENSE-THIRD-PARTY/vsimd.
 
 ```
 
@@ -2766,6 +2488,36 @@ Used by:
 MIT License
 
 Copyright (c) 2019 Peter Glotfelty
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+```
+
+### MIT License
+
+Used by:
+- [dua-core 6.1.0](https://github.com/Byron/dua-cli)
+
+```text
+MIT License
+
+Copyright (c) 2019 Sebastian Thiel
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -3135,33 +2887,6 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [simdutf8 0.1.5](https://github.com/rusticstuff/simdutf8)
-
-```text
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### MIT License
-
-Used by:
 - [ident_case 1.0.1](https://github.com/TedDriggs/ident_case)
 
 ```text
@@ -3229,15 +2954,15 @@ Used by:
 - [once_cell 1.21.4](https://github.com/matklad/once_cell)
 - [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2)
 - [quote 1.0.47](https://github.com/dtolnay/quote)
-- [rustix 1.1.5](https://github.com/bytecodealliance/rustix)
+- [rustix 1.1.7](https://github.com/bytecodealliance/rustix)
 - [rustversion 1.0.23](https://github.com/dtolnay/rustversion)
 - [semver 1.0.28](https://github.com/dtolnay/semver)
-- [serde 1.0.229](https://github.com/serde-rs/serde)
-- [serde_core 1.0.229](https://github.com/serde-rs/serde)
-- [serde_derive 1.0.229](https://github.com/serde-rs/serde)
-- [serde_json 1.0.151](https://github.com/serde-rs/json)
+- [serde 1.0.230](https://github.com/serde-rs/serde)
+- [serde_core 1.0.230](https://github.com/serde-rs/serde)
+- [serde_derive 1.0.230](https://github.com/serde-rs/serde)
+- [serde_json 1.0.157](https://github.com/serde-rs/json)
 - [syn 2.0.119](https://github.com/dtolnay/syn)
-- [syn 3.0.6](https://github.com/dtolnay/syn)
+- [syn 3.0.10](https://github.com/dtolnay/syn)
 - [thiserror-impl 2.0.21](https://github.com/dtolnay/thiserror)
 - [thiserror 2.0.21](https://github.com/dtolnay/thiserror)
 - [unicode-ident 1.0.26](https://github.com/dtolnay/unicode-ident)
@@ -3333,65 +3058,66 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [gix-actor 0.43.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-archive 0.37.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-attributes 0.36.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-bitmap 0.5.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-blame 0.18.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-chunk 0.9.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-command 0.11.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-commitgraph 0.40.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-config-value 0.20.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-config 0.61.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-credentials 0.41.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-date 0.17.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-diff 0.68.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-dir 0.30.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-discover 0.56.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-error 0.4.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-features 0.50.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-filter 0.35.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-fs 0.23.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-glob 0.28.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-hash 0.27.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-hashtable 0.17.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-ignore 0.23.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-index 0.56.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-lock 25.0.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-macros 0.2.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-mailmap 0.35.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-merge 0.21.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-negotiate 0.36.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-note 0.2.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-object 0.65.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-odb 0.85.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-pack 0.75.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-packetline 0.23.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-path 0.13.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-pathspec 0.21.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-prompt 0.18.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-protocol 0.66.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-quote 0.9.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-ref 0.68.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-refspec 0.46.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-revision 0.50.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-revwalk 0.36.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-sec 0.15.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-shallow 0.14.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-status 0.35.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-submodule 0.35.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-tempfile 25.0.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-trace 0.2.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-transport 0.60.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-traverse 0.62.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-url 0.39.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-utils 0.4.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-validate 0.12.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-worktree-state 0.35.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-worktree-stream 0.37.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-worktree 0.57.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix-zlib 0.2.0](https://github.com/GitoxideLabs/gitoxide)
-- [gix 0.88.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-actor 0.45.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-archive 0.40.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-attributes 0.38.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-bitmap 0.6.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-blame 0.21.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-chunk 0.10.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-command 0.12.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-commitgraph 0.43.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-config-value 0.21.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-config 0.63.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-credentials 0.43.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-date 0.19.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-diff 0.71.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-dir 0.33.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-discover 0.58.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-encoding 0.1.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-error 0.5.3](https://github.com/GitoxideLabs/gitoxide)
+- [gix-filter 0.37.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-fs 1.0.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-glob 0.30.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-hash 0.29.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-hashtable 0.19.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-ignore 0.25.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-index 0.59.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-lock 27.0.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-macros 0.2.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-mailmap 0.36.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-merge 0.24.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-negotiate 0.39.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-note 0.4.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-object 0.67.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-odb 0.88.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-pack 0.78.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-packetline 0.24.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-parallel 0.50.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-path 0.14.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-pathspec 0.23.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-prompt 0.19.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-protocol 0.69.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-quote 0.10.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-ref 0.70.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-refspec 0.48.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-revision 0.53.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-revwalk 0.39.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-sec 0.17.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-shallow 0.16.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-status 0.38.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-submodule 0.37.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-tempfile 27.0.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-trace 0.3.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-transport 0.63.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-traverse 0.65.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-url 0.41.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-utils 0.5.3](https://github.com/GitoxideLabs/gitoxide)
+- [gix-validate 0.13.2](https://github.com/GitoxideLabs/gitoxide)
+- [gix-worktree-state 0.38.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-worktree-stream 0.40.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-worktree 0.60.0](https://github.com/GitoxideLabs/gitoxide)
+- [gix-zlib 0.4.1](https://github.com/GitoxideLabs/gitoxide)
+- [gix 0.91.0](https://github.com/GitoxideLabs/gitoxide)
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -3464,9 +3190,8 @@ SOFTWARE.
 
 Used by:
 - [aho-corasick 1.1.5](https://github.com/BurntSushi/aho-corasick)
-- [byteorder 1.5.0](https://github.com/BurntSushi/byteorder)
-- [jiff-core 0.1.1](https://github.com/BurntSushi/jiff)
-- [jiff 0.2.37](https://github.com/BurntSushi/jiff)
+- [jiff-core 1.1.1](https://github.com/BurntSushi/jiff)
+- [jiff 1.1.1](https://github.com/BurntSushi/jiff)
 - [memchr 2.8.3](https://github.com/BurntSushi/memchr)
 - [walkdir 2.5.0](https://github.com/BurntSushi/walkdir)
 
@@ -3995,7 +3720,9 @@ Used by:
 - [crossbeam-channel 0.5.17](https://github.com/crossbeam-rs/crossbeam)
 - [crossbeam-deque 0.8.8](https://github.com/crossbeam-rs/crossbeam)
 - [crossbeam-epoch 0.9.21](https://github.com/crossbeam-rs/crossbeam)
+- [crossbeam-queue 0.3.14](https://github.com/crossbeam-rs/crossbeam)
 - [crossbeam-utils 0.8.23](https://github.com/crossbeam-rs/crossbeam)
+- [crossbeam 0.8.5](https://github.com/crossbeam-rs/crossbeam)
 
 ```text
 The MIT License (MIT)
@@ -4119,6 +3846,38 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+```
+
+### MIT License
+
+Used by:
+- [gix-trace 0.3.2](https://github.com/GitoxideLabs/gitoxide)
+
+```text
+The `gix-trace::forest` module is derived from tracing-forest 0.2.0
+(https://github.com/QnnOkabayashi/tracing-forest, commit
+86aead42ba9a72989e38ba4863d805f80b9ea1f1), licensed under the MIT license.
+
+Copyright (c) Quinn Okabayashi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ```
 

@@ -60,7 +60,7 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/VedangP57/gitty/release
 [Releases page](https://github.com/VedangP57/gitty/releases). On macOS, a binary downloaded with
 a browser is quarantined: run `xattr -d com.apple.quarantine gitty` once.
 
-**From crates.io** (Rust 1.90 or newer, and a C compiler for the bundled grammars and Oniguruma).
+**From crates.io** (Rust 1.95 or newer, and a C compiler for the bundled grammars and Oniguruma).
 The package is `gitty-cli`, because `gitty` on crates.io is another project; the command is `gitty`:
 
 ```sh

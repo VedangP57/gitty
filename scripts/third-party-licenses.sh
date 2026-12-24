@@ -4,6 +4,11 @@
 # the repo root.
 set -eu
 out=THIRD-PARTY-LICENSES.md
+# Built beside the real file and renamed over it only when every step worked: `{ ...; } > "$out"`
+# empties the file before the first command runs, so a missing cargo-about used to erase it.
+tmp=$out.tmp.$$
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 onig=$(cargo metadata --format-version 1 | python3 -c 'import json,sys; m=json.load(sys.stdin); print(next(p["manifest_path"] for p in m["packages"] if p["name"]=="onig_sys").rsplit("/",1)[0])')
 {
   printf '# Third-party licenses\n\ngitty is MIT licensed (see LICENSE). The binary also contains the software below; the source of each crate is at the linked repository or on crates.io.\n\n'
@@ -88,5 +93,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 LAZYGITTEXT
-} > "$out"
+} > "$tmp"
+mv "$tmp" "$out"
 echo "wrote $out"

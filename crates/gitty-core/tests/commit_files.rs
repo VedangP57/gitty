@@ -99,3 +99,26 @@ fn nested_paths_and_mode_change() {
     assert_eq!(files[0].path, "src/deep/x.sh");
     assert_eq!((files[0].old_mode, files[0].new_mode), (0o100644, 0o100755));
 }
+
+/// The percentage shown for an edited rename matches git's own score (git truncates, gitty rounds).
+#[test]
+fn an_edited_rename_reports_the_similarity_git_does() {
+    let f = Fixture::new();
+    let body: String = (1..=20).map(|i| format!("line {i} of a file long enough to compare\n")).collect();
+    f.write("old_name.txt", &body);
+    f.commit("base", 1_700_000_000);
+    std::fs::remove_file(f.path().join("old_name.txt")).unwrap();
+    f.write("new_name.txt", body.replace("line 7 ", "LINE SEVEN ").replace("line 15 ", "LINE FIFTEEN "));
+    let c = f.commit("rename and edit", 1_700_000_100);
+    let h = Repo::open(f.path()).unwrap().handle();
+    let files = h.commit_files(id(&c), true).unwrap();
+    let [file] = files.as_slice() else { panic!("{files:?}") };
+    let FileStatus::Renamed { similarity: Some(ours) } = file.status else { panic!("{file:?}") };
+
+    // `R085\told_name.txt\tnew_name.txt`
+    let out = f.git(&["diff-tree", "-M", "--name-status", "--no-commit-id", "-r", &c]);
+    let git: u8 = out.trim().strip_prefix('R').and_then(|s| s.get(..3)).and_then(|s| s.parse().ok())
+        .unwrap_or_else(|| panic!("git reported {out:?}"));
+    assert!(git < 100, "the edit should lower git's score: {out:?}");
+    assert!(ours == git || ours == git + 1, "gitty {ours}%, git {git}%");
+}
