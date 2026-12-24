@@ -17,6 +17,14 @@ anyhow = "1"
 thiserror = "2"
 smallvec = "1"
 
+# Day-to-day builds and `cargo test`: line numbers in gitty's own backtraces, no debug info
+# for dependencies (a clean dev build's target/ went from 1.2 GB to 766 MB).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
@@ -26,6 +34,16 @@ debug = 1
 lto = "thin"
 codegen-units = 1
 debug = 1
+
+# Optimised builds for trying gitty's speed locally: `cargo build --profile fast`. Release
+# minus whole-program LTO and with parallel codegen, so rebuilds take seconds, not minutes.
+# Shipped binaries still come from `release` (`cargo install`) and `dist` (the installers).
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+debug = "line-tables-only"
 
 # The profile that 'dist' builds release archives with: no debug info, so
 # the shipped binary stays small.
