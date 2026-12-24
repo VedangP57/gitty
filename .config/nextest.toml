@@ -1,0 +1,20 @@
+# cargo-nextest: `cargo nextest run --workspace` locally, `--profile ci` in CI.
+nextest-version = "0.9.100"
+
+[test-groups]
+# Tests that measure time: run one at a time so they don't slow each other down.
+timing = { max-threads = 1 }
+
+[profile.default]
+# A test still running after 2 minutes is killed and fails the run (`cargo test` waits for ever).
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[[profile.default.overrides]]
+filter = "test(=cancel_interrupts_a_long_tree_sitter_parse) or test(=walk_never_starves_readers) or binary(pty)"
+test-group = "timing"
+
+[profile.ci]
+fail-fast = false
+
+[profile.ci.junit]
+path = "junit.xml"

@@ -6,6 +6,16 @@ All notable changes to gitty are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Building gitty from source now needs Rust 1.95 or newer (was 1.90), for gix 0.91.
+
+### Security
+
+- gix 0.88 to 0.91, which fixes two high-severity gitoxide advisories (GHSA-q54r-jf2p-rfr2 and
+  GHSA-4c7q-gfc8-47vh) and four lesser ones. serde_json 1.0.151 to 1.0.157 (RUSTSEC-2026-0649,
+  -0650, -0659), serde 1.0.229 (yanked) to 1.0.230 and rustix 1.1.5 to 1.1.7 (RUSTSEC-2026-0486).
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

@@ -79,7 +79,9 @@ fn tracked_children(h: &Handle, rel: &Path) -> Vec<(Vec<u8>, bool, bool)> {
     use gix::index::entry::Mode;
     // the index is read from disk for each listing; a failure (no index yet) means nothing is tracked
     let Ok(idx) = h.repo.open_index() else { return Vec::new() };
-    let mut prefix = BString::from(gix::path::into_bstr(rel).as_ref().to_vec());
+    // only fails on Windows, for a path that is not valid Unicode: nothing in the index matches it
+    let Ok(rel) = gix::path::into_bstr(rel) else { return Vec::new() };
+    let mut prefix = BString::from(rel.as_ref().to_vec());
     if !prefix.is_empty() {
         prefix.push(b'/');
     }
