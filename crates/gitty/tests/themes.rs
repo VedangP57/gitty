@@ -13,9 +13,9 @@ const ORIGINAL: [&str; 11] = [
     "github-dark", "github-light", "rose-pine", "rose-pine-dawn", "catppuccin-mocha", "catppuccin-latte",
     "tokyo-night", "dracula", "gruvbox-dark", "solarized-dark", "solarized-light",
 ];
-const ADDED: [&str; 12] = [
+const ADDED: [&str; 13] = [
     "nord", "one-dark", "one-light", "gruvbox-light", "catppuccin-frappe", "catppuccin-macchiato",
-    "tokyo-night-storm", "tokyo-night-day", "kanagawa", "everforest-dark", "ayu-mirage", "nightfox",
+    "tokyo-night-storm", "tokyo-night-day", "kanagawa", "everforest-dark", "ayu-mirage", "nightfox", "blood",
 ];
 
 #[test]
