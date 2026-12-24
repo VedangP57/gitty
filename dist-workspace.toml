@@ -25,3 +25,8 @@ hosting = "github"
 install-updater = false
 # The licence notices for everything compiled into the binary ship with it
 include = ["THIRD-PARTY-LICENSES.md"]
+
+# GitHub retired the macos-14 runner that dist 0.33 picks for Apple Silicon builds ("The
+# configuration 'macos-14-arm64-us-default' is not supported"): build on macos-15 instead.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
