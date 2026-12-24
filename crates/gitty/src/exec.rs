@@ -388,7 +388,12 @@ pub fn exec(h: &Handle, req: Request, sink: &mut dyn FnMut(Msg), gens: &Gens) {
                 Err(e) => e.downcast_ref::<crate::write::MergeConflicts>().map(|c| Msg::Conflicted { doing: c.doing.clone(), files: c.files.clone(), state: c.state.clone(), stash: c.stash.clone() }),
                 Ok(_) => None,
             };
-            let ask = markers.or(stopped);
+            // and so is a save over a file that changed on disk
+            let changed = match (&op, &ran) {
+                (crate::msg::WriteOp::SaveFile { path, .. }, Err(e)) if e.downcast_ref::<crate::write::ChangedOnDisk>().is_some() => Some(Msg::SaveConflict { path: path.clone() }),
+                _ => None,
+            };
+            let ask = markers.or(stopped).or(changed);
             let result = if ask.is_some() { Ok(None) } else { ran.map_err(|e| format!("{e:#}")) };
             if let Some(ask) = ask {
                 sink(ask);

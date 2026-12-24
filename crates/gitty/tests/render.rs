@@ -2937,6 +2937,56 @@ fn the_files_footer_at_80_columns_keeps_help_and_quit() {
     assert!(last.contains("? help") && last.contains("q quit"), "{last}");
 }
 
+// ---- editing in the Files tab ----
+
+#[test]
+fn editing_shows_a_cursor_a_modified_mark_and_its_keys() {
+    let f = files_fixture();
+    for w in [140u16, 80] {
+        let mut t = files_tab(&f, (w, 24));
+        pick(&mut t, "README.md");
+        t.key(KeyCode::Char('E'));
+        assert!(t.app.editing());
+        t.key(KeyCode::End);
+        for c in " notes".chars() {
+            t.key(KeyCode::Char(c));
+        }
+        let b = t.render(w, 24);
+        let s = text(&b);
+        insta::assert_snapshot!(format!("edit_{w}"), s);
+        assert!(s.contains("● README.md"), "unsaved mark: {s}");
+        assert!(s.contains("ctrl-s save"), "the footer lists the editing keys: {s}");
+        // the cursor is the reversed cell just after the typed text
+        let (x, y) = find(&b, "readme notes").unwrap();
+        let cell = &b[(x + "readme notes".len() as u16, y)];
+        assert!(cell.modifier.contains(ratatui::style::Modifier::REVERSED), "cursor after the text");
+    }
+}
+
+#[test]
+fn the_file_prompts_and_questions() {
+    let f = files_fixture();
+    let mut t = files_tab(&f, (100, 24));
+    t.key(KeyCode::Enter);
+    pick(&mut t, "main.rs");
+    t.key(KeyCode::Char('c'));
+    let s = text(&t.render(100, 24));
+    insta::assert_snapshot!("file_duplicate_prompt", s);
+    assert!(s.contains("Duplicate src/main.rs") && s.contains("> src/main copy.rs"), "{s}");
+    t.key(KeyCode::Esc);
+    t.key(KeyCode::Char('d'));
+    let s = text(&t.render(100, 24));
+    assert!(s.contains("Delete src/main.rs? It is copied to the Trash first."), "{s}");
+    t.key(KeyCode::Esc);
+    pick(&mut t, "README.md");
+    t.key(KeyCode::Char('E'));
+    t.key(KeyCode::Char('x'));
+    t.key(KeyCode::Esc);
+    let s = text(&t.render(100, 24));
+    insta::assert_snapshot!("file_unsaved_question", s);
+    assert!(s.contains("README.md has unsaved changes") && s.contains("s save · d discard · Esc keep editing"), "{s}");
+}
+
 // ---- copying ----
 
 fn unbase64(s: &str) -> Vec<u8> {

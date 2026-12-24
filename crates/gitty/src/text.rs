@@ -190,6 +190,12 @@ fn tail(s: &str, max: usize) -> &str {
     s
 }
 
+/// The longest suffix of `s` that fits in `max` columns (a long path in a prompt keeps the end
+/// the cursor is at).
+pub fn tail_fit(s: &str, max: usize) -> &str {
+    tail(s, max)
+}
+
 /// `s` cut to `max` columns with a trailing `…` when it does not fit.
 pub fn truncate_end(s: &str, max: usize) -> String {
     if display_width(s) <= max {

@@ -206,6 +206,20 @@ pub enum WriteOp {
     /// Settle a conflict without markers for the whole file: take a side and stage it, or with
     /// `delete` (that side has no such file) remove the path.
     TakeSide { path: String, theirs: bool, delete: bool },
+    /// Files tab: an empty file at `path` (relative to the work tree; missing folders too).
+    CreateFile { path: String },
+    /// Files tab: a folder at `path`.
+    CreateDir { path: String },
+    /// Files tab: rename or move `from` to `to` (never over something that exists).
+    RenamePath { from: String, to: String },
+    /// Files tab: copy `from` (a file, link or folder) to the new path `to`.
+    DuplicatePath { from: String, to: String },
+    /// Files tab: delete `path`; every file goes to the Trash first.
+    DeletePath { path: String },
+    /// The Files viewer's edit: written in place if the file still hashes to `expect` (the
+    /// text the edit started from); otherwise refused with [`crate::write::ChangedOnDisk`].
+    /// `expect: None` overwrites whatever is there, after copying it to the Trash.
+    SaveFile { path: String, bytes: Vec<u8>, expect: Option<gitty_core::commit_files::BlobId> },
     /// Runs in order and stops at the first failure (a line discard that unstages first).
     Seq(Vec<WriteOp>),
 }
@@ -235,6 +249,12 @@ impl WriteOp {
             WriteOp::ContinueOp { .. } => "continuing",
             WriteOp::AbortOp { .. } | WriteOp::AbortAndUnstash { .. } => "aborting",
             WriteOp::ResolveConflict { .. } | WriteOp::TakeSide { .. } => "resolving the conflict",
+            WriteOp::CreateFile { .. } => "creating the file",
+            WriteOp::CreateDir { .. } => "creating the folder",
+            WriteOp::RenamePath { .. } => "renaming",
+            WriteOp::DuplicatePath { .. } => "duplicating",
+            WriteOp::DeletePath { .. } => "deleting",
+            WriteOp::SaveFile { .. } => "saving",
             WriteOp::Seq(ops) => ops.last().map_or("writing", WriteOp::label),
         }
     }
@@ -387,6 +407,8 @@ pub enum Msg {
     ConflictCounts { asked: Vec<String>, counts: Vec<(String, Option<usize>, FileStamp)> },
     Dir { generation: u64, dir: std::path::PathBuf, result: Result<Vec<gitty_core::files::DirEntry>, String> },
     File { generation: u64, path: std::path::PathBuf, result: Result<FileView, String> },
+    /// A save found the file changed on disk since the edit started: overwrite or reload?
+    SaveConflict { path: String },
     /// A line of hook or git output from the running write.
     WriteLog { line: String },
     /// `Ok(Some(head))` after a commit; `Ok(Some(message))` after an undo: the undone commit's message.
@@ -454,6 +476,7 @@ impl std::fmt::Debug for Msg {
             Msg::Dir { generation, dir, result } => write!(f, "Dir {{ generation: {generation}, {}: {:?} }}", dir.display(), result.as_ref().map(Vec::len)),
             Msg::File { generation, path, result } => write!(f, "File {{ generation: {generation}, {}: {} }}", path.display(), if result.is_ok() { "ok" } else { "error" }),
             Msg::WriteLog { line } => write!(f, "WriteLog {{ {line} }}"),
+            Msg::SaveConflict { path } => write!(f, "SaveConflict {{ {path} }}"),
             Msg::WriteDone { op, result } => write!(f, "WriteDone {{ {}: {:?} }}", op.label(), result.as_ref().map(|m| m.is_some())),
             Msg::Changed(c) => write!(f, "Changed({:#x})", c.0),
             Msg::StatusSlow => write!(f, "StatusSlow"),

@@ -342,7 +342,7 @@ impl App {
 
     /// Bracketed paste: into the commit box when it has focus.
     pub fn handle_paste(&mut self, s: &str) {
-        if self.paste_into_prompt(s) || self.paste_into_search(s) {
+        if self.paste_into_prompt(s) || self.paste_into_search(s) || self.paste_into_edit(s) {
             self.dirty = true;
             return;
         }

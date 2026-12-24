@@ -21,8 +21,9 @@ fetch / pull / push, search and compare, in Rust with Ratatui.
   undo.
 - **Conflicts:** a stopped merge, rebase, cherry-pick or revert shows in the top bar; resolve each
   conflict block by keeping one side or both (`o`, `t`, `b`), then continue or abort with `m`.
-- **Files:** browse the working tree with git marks and a syntax-coloured viewer (`3`); files that
-  look like secrets stay unread until you ask.
+- **Files:** browse the working tree with git marks and a syntax-coloured viewer (`3`); create,
+  rename, duplicate and delete files and folders, and edit a file in place (`E`); files that look
+  like secrets stay unread until you ask.
 - **Network:** fetch, pull (fast-forward, merge or rebase) and push with progress, cancel, and
   password or passphrase prompts inside the app. A background fetch runs every few minutes. A push
   rejected because the remote moved on (after an amend or rebase) offers a force push with lease,
@@ -116,7 +117,7 @@ per 100,000 commits here); with one (auto-tune writes it) they show at once.
 ### Files
 
 The Files tab (`3`) browses the working tree, ignored files included, and shows the selected file
-read-only with line numbers and syntax colours. Directories load when opened (`Enter` or `l`; `h`
+with line numbers and syntax colours. Directories load when opened (`Enter` or `l`; `h`
 closes one, or goes to the parent), so a large tree costs nothing until you go into it. Symlinks are
 shown as `name -> target` and never followed; submodules and nested repositories are leaves. Files
 over 2 MiB and binary files are not loaded (`e` opens them in `$EDITOR`).
@@ -145,6 +146,35 @@ saved.
 Limits: the match is by name, so a secret under an innocent name (or a hard link to one, or a name
 that only looks like one through Unicode lookalikes) is shown as any file. Masking applies to the
 Files tab only: an untracked `.env` still appears in the Changes tab's diff.
+
+#### Changing files
+
+In the tree, `n` makes a new file and `N` a new folder in the selected folder (or the folder of the
+selected file), `r` renames or moves the selected entry, `c` duplicates it beside the original
+(`name copy.ext`), and `d` deletes it after asking. Names are paths from the repository root, so
+`src/util/new.rs` creates `util` on the way and a rename to another folder moves the entry there.
+Nothing is ever overwritten: a name that exists is refused, also one that appears while the rename
+runs. Paths cannot leave the work tree, go through a symlinked folder or touch `.git`; a symlink is
+renamed, copied or deleted as the link, never what it points to; folders that hold a repository (a
+submodule) are not copied or deleted. A delete copies every file to the Trash first (the same Trash
+as a discard), and deletes nothing if a copy fails. The results show in the Changes tab like any
+other change; nothing is staged.
+
+`E` edits the shown file in place: type, `Enter`, `Tab`, `Backspace` and `Delete`, the arrows (with
+`ctrl` or `alt` by word), `Home`/`End` (with `ctrl`: the start or end of the file), the page keys,
+a click to place the cursor, and pasting. `ctrl-z` undoes (a run of typing is one step) and `ctrl-y`
+redoes. `ctrl-s` saves; `Esc` stops editing, and with unsaved changes asks whether to save, discard
+or keep editing, as switching tab or quitting does. The title shows `●` while there are unsaved
+changes. Other keys, `q` and the tab numbers included, type text while editing.
+
+A save writes the file in place, so it keeps its mode and owner, and changes only what you changed:
+CRLF lines keep their endings, a new line takes the ending most of the file uses, and a missing final
+newline stays missing. If the file changed on disk since you started (in your editor, or by git),
+gitty asks before saving: overwrite (the version on disk goes to the Trash) or reload (your edits are
+dropped). Only UTF-8 text the viewer shows can be edited: not binary files, files over 2 MiB, Git
+LFS pointers or symlinks, and a secret file only once `v` has revealed it. Syntax colours pause
+while there are unsaved changes and come back after the save. `e` still opens the file in
+`$EDITOR`, for anything bigger.
 
 ### Copying
 
@@ -312,6 +342,12 @@ reported at startup:
 | `i` | Files: show or hide ignored files | `toggle_ignored` |
 | `y` | Files: copy the selected entry's path (relative to the repository) | `copy_entry_path` |
 | `Y` | Files: copy the selected entry's absolute path | `copy_entry_abs_path` |
+| `E` | Files: edit the file here (ctrl-s saves, Esc stops) | `edit_file` |
+| `n` | Files: new file in the selected folder | `file_new` |
+| `N` | Files: new folder in the selected folder | `file_new_dir` |
+| `r` | Files: rename or move the selected file or folder | `file_rename` |
+| `c` | Files: duplicate the selected file or folder | `file_duplicate` |
+| `d` | Files: delete the selected file or folder (to the Trash; asks first) | `file_delete` |
 | `h` `←` | Files: close the directory (or go to its parent) | `files_collapse` |
 | `l` `→` | Files: open the directory | `files_expand` |
 | `/` | search history (text, path:dir) | `search` |

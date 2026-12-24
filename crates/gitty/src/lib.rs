@@ -4,6 +4,7 @@ pub mod askpass;
 pub mod text;
 pub mod dates;
 pub mod editor;
+pub mod textedit;
 pub mod theme;
 pub mod config;
 pub mod exec;

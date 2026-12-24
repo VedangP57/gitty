@@ -1,0 +1,19 @@
+---
+source: crates/gitty/tests/render.rs
+expression: s
+---
+ gitty repo  ⎇ main                                         [1] Changes (1)  [2] History  [3] Files
+ Files
+ ▾ src/
+     lib.rs
+     main.rs
+ ▸ target/
+   .env (secret)
+   .gitignore
+   data.bin
+   link -> src╭─ Duplicate src/main.rs ──────────────────────────────────────────────╮            A
+   README.md  │ > src/main copy.rs                                                   │
+              │ a path from the repository root; missing folders are created         │
+              │ Enter confirm · Esc cancel                                           │
+              │                                                                      │
+              ╰──────────────────────────────────────────────────────────────────────╯

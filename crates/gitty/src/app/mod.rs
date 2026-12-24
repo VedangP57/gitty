@@ -11,6 +11,7 @@ pub mod net;
 pub mod operation;
 pub mod diffstate;
 pub mod files;
+pub mod fileops;
 mod input;
 pub mod search;
 mod tools;
@@ -91,6 +92,12 @@ pub enum Overlay {
     Resolve { body: String, state: gitty_core::op_state::OpState, stash: Option<crate::msg::MergeStash> },
     /// `m`: continue or abort the merge, rebase, cherry-pick or revert in progress (read live from `App::op`).
     InProgress,
+    /// Files tab: typing the path of a new file or folder, or the new path of a rename or copy.
+    FileName { kind: fileops::FileNameKind, input: crate::editor::Editor },
+    /// The edited file has unsaved changes: save, discard, or keep editing; then `then`.
+    Unsaved { then: fileops::AfterEdit },
+    /// A save found the file changed on disk: overwrite it, reload it, or keep editing.
+    SaveConflict { path: String },
 }
 
 #[derive(Debug, Clone)]
@@ -119,6 +126,9 @@ pub struct Hits {
     /// its first screen line shows.
     pub viewer_rows: Option<Rect>,
     pub viewer_first: usize,
+    /// The column where the viewer's text starts (after the line numbers): clicks while
+    /// editing are measured from it.
+    pub viewer_text_x: u16,
     pub tabs: Vec<(Rect, Tab)>,
     /// The `PR #n` badge in the top bar.
     pub pr_badge: Option<Rect>,
@@ -772,7 +782,7 @@ impl App {
             Msg::Error { what, detail } => self.toast = Some(Toast { what, detail, error: true }),
             Msg::RangeCount { oldest, newest, extra } => self.range_count = Some(((oldest, newest), extra)),
             // handled by handle_changes_msg
-            Msg::ConflictFile { .. } | Msg::ConflictCounts { .. } | Msg::Status { .. } | Msg::OpState { .. } | Msg::StagedMarkers { .. } | Msg::Conflicted { .. } | Msg::ChangeDiff { .. } | Msg::ChangeDiffError { .. } | Msg::WriteLog { .. } | Msg::WriteDone { .. } | Msg::Changed(_) | Msg::HeadMessage { .. } | Msg::StashList { .. } | Msg::StatusSlow | Msg::StaleIndexLock { .. } | Msg::Dir { .. } | Msg::File { .. } => {}
+            Msg::ConflictFile { .. } | Msg::ConflictCounts { .. } | Msg::Status { .. } | Msg::OpState { .. } | Msg::StagedMarkers { .. } | Msg::Conflicted { .. } | Msg::ChangeDiff { .. } | Msg::ChangeDiffError { .. } | Msg::WriteLog { .. } | Msg::WriteDone { .. } | Msg::Changed(_) | Msg::HeadMessage { .. } | Msg::StashList { .. } | Msg::StatusSlow | Msg::StaleIndexLock { .. } | Msg::Dir { .. } | Msg::File { .. } | Msg::SaveConflict { .. } => {}
             Msg::NetStarted { .. } | Msg::NetProgress { .. } | Msg::NetDone { .. } | Msg::ForceOffer(_) | Msg::Ask(_) | Msg::Tuned { .. } => {}
             Msg::SearchHits { .. } | Msg::SearchPaths { .. } | Msg::CommitRows { .. } | Msg::Compare { .. } => {}
         }

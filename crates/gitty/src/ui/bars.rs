@@ -143,10 +143,14 @@ fn hints(app: &App) -> Vec<(String, String)> {
     if app.tab == Tab::Changes && app.focus != Focus::Commit && app.conflict_active() {
         return conflict_hints(app);
     }
+    if app.editing() {
+        return [("ctrl-s", "save"), ("ctrl-z", "undo"), ("ctrl-y", "redo"), ("esc", "done")].iter().map(|(k, w)| (k.to_string(), w.to_string())).collect();
+    }
     let list: &[(&[A], &str)] = if app.tab == Tab::Files {
         match app.focus {
-            Focus::Diff => &[(&[A::Down, A::Up], "scroll"), (&[A::ScrollLeft, A::ScrollRight], "sideways"), (&[A::Copy], "copy"), (&[A::OpenEditor], "edit"), (&[A::RevealSecret], "reveal"), (&[A::Back], "back"), (&[A::Help], "help")],
-            _ => &[(&[A::Down, A::Up], "move"), (&[A::FilesCollapse, A::FilesExpand], "fold"), (&[A::Open], "open"), (&[A::OpenEditor], "edit"), (&[A::RevealSecret], "reveal"), (&[A::HistoryTab], "history"), (&[A::Help], "help"), (&[A::Quit], "quit"), (&[A::ToggleIgnored], "ignored"), (&[A::CopyEntryPath], "copy path")],
+            Focus::Diff => &[(&[A::Down, A::Up], "scroll"), (&[A::ScrollLeft, A::ScrollRight], "sideways"), (&[A::EditFile], "edit"), (&[A::Copy], "copy"), (&[A::OpenEditor], "editor"), (&[A::RevealSecret], "reveal"), (&[A::Back], "back"), (&[A::Help], "help")],
+            // help and quit stay within 80 columns
+            _ => &[(&[A::Down, A::Up], "move"), (&[A::Open], "open"), (&[A::EditFile], "edit"), (&[A::FileNew], "new"), (&[A::FileRename], "rename"), (&[A::FileDelete], "delete"), (&[A::Help], "help"), (&[A::Quit], "quit"), (&[A::FilesCollapse, A::FilesExpand], "fold"), (&[A::OpenEditor], "editor"), (&[A::RevealSecret], "reveal"), (&[A::HistoryTab], "history"), (&[A::ToggleIgnored], "ignored"), (&[A::CopyEntryPath], "copy path")],
         }
     } else if app.tab == Tab::Changes {
         match app.focus {
