@@ -1093,6 +1093,12 @@ fn writes(r: &[Request]) -> Vec<String> {
                 gitty::msg::WriteOp::RemoveIndexLock { .. } => "remove index.lock".into(),
                 gitty::msg::WriteOp::RefreshIndex => "refresh index".into(),
                 gitty::msg::WriteOp::Seq(ops) => format!("seq of {}", ops.len()),
+                gitty::msg::WriteOp::CreateFile { path } => format!("create file {path}"),
+                gitty::msg::WriteOp::CreateDir { path } => format!("create dir {path}"),
+                gitty::msg::WriteOp::RenamePath { from, to } => format!("rename {from} {to}"),
+                gitty::msg::WriteOp::DuplicatePath { from, to } => format!("duplicate {from} {to}"),
+                gitty::msg::WriteOp::DeletePath { path } => format!("delete {path}"),
+                gitty::msg::WriteOp::SaveFile { path, .. } => format!("save {path}"),
                 gitty::msg::WriteOp::SwitchBranch { name, .. } => format!("switch {name}"),
                 gitty::msg::WriteOp::CreateBranch { name } => format!("create branch {name}"),
                 gitty::msg::WriteOp::RenameBranch { old, new } => format!("rename branch {old} {new}"),
@@ -6471,4 +6477,301 @@ fn a_click_on_a_spacer_selects_the_commit_above_it() {
     assert_eq!(t.app.selected, 2, "the spacer under commit 2");
     click(&mut t, r.y + 1 + 3 * 2);
     assert_eq!(t.app.selected, 3, "commit 3's own line");
+}
+
+// ---- Files tab: changing files (n, N, r, c, d) and editing in place (E) ----
+
+fn ctrl_key(t: &mut H, c: char) {
+    t.app.handle_key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL));
+}
+
+/// Runs the writes and reloads, then applies the new listings as the next key or frame would.
+fn settle_files(t: &mut H) {
+    drain_files(t);
+    t.app.settle_files();
+}
+
+fn prompt_text(t: &H) -> String {
+    match &t.app.overlay {
+        Some(gitty::app::Overlay::FileName { input, .. }) => input.text().to_string(),
+        _ => panic!("no file name prompt open"),
+    }
+}
+
+fn selected_path(t: &H) -> String {
+    t.app.files_tab.selected().map(|r| r.path.display().to_string()).unwrap_or_default()
+}
+
+fn toast(t: &H) -> String {
+    t.app.toast.as_ref().map(|t| format!("{} {}", t.what, t.detail)).unwrap_or_default()
+}
+
+#[test]
+fn n_and_shift_n_create_in_the_selected_folder_and_select_the_result() {
+    let f = files_fixture();
+    let mut t = files_tab(&f);
+    select(&mut t, "src");
+    t.ch('n');
+    assert_eq!(prompt_text(&t), "src/", "the prompt starts in the selected folder");
+    typed(&mut t, "util/new.rs");
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    assert_eq!(std::fs::read(f.path().join("src/util/new.rs")).unwrap(), b"", "missing folders are made");
+    assert_eq!(selected_path(&t), "src/util/new.rs", "the new file is selected, its folders opened");
+    assert!(toast(&t).contains("Created src/util/new.rs"), "{}", toast(&t));
+    // a file's folder is where the next one goes; an existing name is refused, nothing changes
+    t.ch('N');
+    assert_eq!(prompt_text(&t), "src/util/");
+    typed(&mut t, "new.rs");
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    assert!(toast(&t).contains("already exists"), "{}", toast(&t));
+    assert!(f.path().join("src/util/new.rs").is_file());
+    // Esc cancels without writing
+    t.ch('N');
+    typed(&mut t, "never");
+    t.key(KeyCode::Esc);
+    settle_files(&mut t);
+    assert!(!f.path().join("src/util/never").exists());
+    assert!(t.app.overlay.is_none());
+}
+
+#[test]
+fn r_renames_or_moves_and_c_duplicates_beside_the_original() {
+    let f = files_fixture();
+    let mut t = files_tab(&f);
+    select(&mut t, "src");
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    select(&mut t, "main.rs");
+    t.ch('r');
+    assert_eq!(prompt_text(&t), "src/main.rs");
+    ctrl_key(&mut t, 'u');
+    typed(&mut t, "bin/app.rs");
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    assert!(!f.path().join("src/main.rs").exists());
+    assert_eq!(std::fs::read_to_string(f.path().join("bin/app.rs")).unwrap(), "fn main() {}\n");
+    assert_eq!(selected_path(&t), "bin/app.rs");
+    select(&mut t, "lib.rs");
+    t.ch('c');
+    assert_eq!(prompt_text(&t), "src/lib copy.rs", "the next free name beside it");
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    assert_eq!(std::fs::read_to_string(f.path().join("src/lib copy.rs")).unwrap(), "pub fn lib() {}\n");
+    assert_eq!(selected_path(&t), "src/lib copy.rs");
+    select(&mut t, "lib.rs");
+    t.ch('c');
+    assert_eq!(prompt_text(&t), "src/lib copy 2.rs", "the listing knows the first copy is taken");
+}
+
+#[test]
+fn d_asks_then_deletes_into_the_trash() {
+    let trash = trash_dir();
+    let f = files_fixture();
+    f.write("gone-7f3a/inner-7f3a.txt", "keep me\n");
+    f.write("delete-me-7f3a.txt", "bye\n");
+    let mut t = files_tab(&f);
+    select(&mut t, "delete-me-7f3a.txt");
+    t.ch('d');
+    assert!(matches!(t.app.overlay, Some(gitty::app::Overlay::Confirm { .. })), "asks first");
+    t.ch('n');
+    settle_files(&mut t);
+    assert!(f.path().join("delete-me-7f3a.txt").exists(), "n keeps it");
+    t.ch('d');
+    t.ch('y');
+    settle_files(&mut t);
+    assert!(!f.path().join("delete-me-7f3a.txt").exists());
+    select(&mut t, "gone-7f3a");
+    t.ch('d');
+    t.key(KeyCode::Enter);
+    settle_files(&mut t);
+    assert!(!f.path().join("gone-7f3a").exists(), "a folder goes with what is in it");
+    let names: Vec<String> = walk(trash).into_iter().filter_map(|p| p.file_name().map(|n| n.to_string_lossy().into_owned())).collect();
+    for want in ["delete-me-7f3a.txt", "inner-7f3a.txt"] {
+        assert!(names.iter().any(|n| n.starts_with(want)), "{want} is in the Trash: {names:?}");
+    }
+    assert!(!t.app.files_tab.rows.iter().any(|r| r.name.contains("7f3a")), "the tree lost them: {:?}", rows(&t));
+}
+
+fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() { out.extend(walk(&p)) } else { out.push(p) }
+    }
+    out
+}
+
+/// The Files tab with `name` (at the root) shown in the viewer.
+fn viewing(f: &Fixture, name: &str) -> H {
+    let mut t = files_tab(f);
+    select(&mut t, name);
+    settle_files(&mut t);
+    t
+}
+
+#[test]
+fn e_edits_in_place_and_a_save_keeps_crlf_and_untouched_lines() {
+    let f = files_fixture();
+    f.write("notes.txt", "one\r\ntwo\r\nlast without newline");
+    let mut t = viewing(&f, "notes.txt");
+    assert!(viewing_text(&t).is_some(), "loaded");
+    t.ch('E');
+    assert!(t.app.editing());
+    assert_eq!(t.app.focus, Focus::Diff);
+    // keys type text: q does not quit, 3 does not switch tabs
+    t.key(KeyCode::End);
+    typed(&mut t, "!q3");
+    t.key(KeyCode::Down);
+    t.key(KeyCode::Enter);
+    assert!(!t.app.quit);
+    assert_eq!(t.app.tab, gitty::app::Tab::Files);
+    assert_eq!(t.app.edit_title(), Some(("notes.txt".to_string(), true)), "modified");
+    ctrl_key(&mut t, 's');
+    settle_files(&mut t);
+    assert_eq!(std::fs::read(f.path().join("notes.txt")).unwrap(), b"one!q3\r\ntwo\r\n\r\nlast without newline", "a new line takes CRLF; the rest is untouched");
+    assert_eq!(t.app.edit_title(), Some(("notes.txt".to_string(), false)), "saved");
+    assert!(toast(&t).contains("Saved notes.txt"), "{}", toast(&t));
+    // ctrl-z is undo here, not suspend
+    t.ch('x');
+    ctrl_key(&mut t, 'z');
+    assert!(!t.app.suspend);
+    assert_eq!(t.app.edit_title(), Some(("notes.txt".to_string(), false)), "back to what was saved");
+    t.key(KeyCode::Esc);
+    assert!(!t.app.editing(), "nothing unsaved: Esc just stops");
+    assert!(t.app.overlay.is_none());
+    settle_files(&mut t);
+    assert_eq!(viewing_text(&t).as_deref(), Some("one!q3\r\ntwo\r\n\r\nlast without newline"), "the viewer read the saved file");
+}
+
+#[test]
+fn leaving_with_unsaved_changes_asks_save_discard_or_keep_editing() {
+    let f = files_fixture();
+    let mut t = viewing(&f, "README.md");
+    t.ch('E');
+    typed(&mut t, "Hi ");
+    t.key(KeyCode::Esc);
+    assert!(matches!(t.app.overlay, Some(gitty::app::Overlay::Unsaved { .. })));
+    t.key(KeyCode::Esc);
+    assert!(t.app.editing(), "Esc at the question keeps editing");
+    t.key(KeyCode::Esc);
+    t.ch('d');
+    assert!(!t.app.editing());
+    assert_eq!(std::fs::read_to_string(f.path().join("README.md")).unwrap(), "# readme\n", "discarded");
+    // the viewer reads the file again; editing waits for it
+    t.ch('E');
+    assert!(!t.app.editing() && toast(&t).contains("loading"), "{}", toast(&t));
+    settle_files(&mut t);
+    // switching tab (here by a click on the tab bar, through set_tab) saves first when asked
+    t.ch('E');
+    typed(&mut t, "Hi ");
+    t.app.set_tab(gitty::app::Tab::Changes);
+    assert_eq!(t.app.tab, gitty::app::Tab::Files, "not yet");
+    t.ch('s');
+    settle_files(&mut t);
+    assert_eq!(std::fs::read_to_string(f.path().join("README.md")).unwrap(), "Hi # readme\n");
+    assert_eq!(t.app.tab, gitty::app::Tab::Changes, "the switch followed the save");
+    // and quitting asks too
+    t.ch('3');
+    settle_files(&mut t);
+    select(&mut t, "README.md");
+    settle_files(&mut t);
+    t.ch('E');
+    t.ch('!');
+    ctrl_key(&mut t, 'c');
+    assert!(!t.app.quit);
+    assert!(matches!(t.app.overlay, Some(gitty::app::Overlay::Unsaved { .. })));
+    t.ch('d');
+    assert!(t.app.quit, "discarded, then quit");
+}
+
+#[test]
+fn a_save_over_a_file_changed_on_disk_asks_and_overwrite_keeps_a_trash_copy() {
+    let trash = trash_dir();
+    let f = files_fixture();
+    f.write("race-9c1e.txt", "base\n");
+    let mut t = viewing(&f, "race-9c1e.txt");
+    t.ch('E');
+    typed(&mut t, "mine ");
+    f.write("race-9c1e.txt", "theirs\n");
+    ctrl_key(&mut t, 's');
+    settle_files(&mut t);
+    assert!(matches!(t.app.overlay, Some(gitty::app::Overlay::SaveConflict { .. })), "{:?}", toast(&t));
+    assert_eq!(std::fs::read_to_string(f.path().join("race-9c1e.txt")).unwrap(), "theirs\n", "nothing written yet");
+    assert!(t.app.edit_title().is_some_and(|(_, m)| m), "still unsaved");
+    t.ch('o');
+    settle_files(&mut t);
+    assert_eq!(std::fs::read_to_string(f.path().join("race-9c1e.txt")).unwrap(), "mine base\n");
+    let copy = walk(trash).into_iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("race-9c1e.txt")));
+    assert_eq!(copy.map(|p| std::fs::read_to_string(p).unwrap()).as_deref(), Some("theirs\n"), "the version on disk was kept");
+    // r drops the edit and shows the disk again
+    typed(&mut t, "again ");
+    f.write("race-9c1e.txt", "third\n");
+    ctrl_key(&mut t, 's');
+    settle_files(&mut t);
+    t.ch('r');
+    settle_files(&mut t);
+    assert!(!t.app.editing());
+    assert_eq!(viewing_text(&t).as_deref(), Some("third\n"));
+}
+
+#[test]
+fn saving_from_the_tab_switch_question_over_a_changed_file_still_switches_after_overwrite() {
+    let f = files_fixture();
+    f.write("race-2b7d.txt", "base\n");
+    let mut t = viewing(&f, "race-2b7d.txt");
+    t.ch('E');
+    typed(&mut t, "mine ");
+    f.write("race-2b7d.txt", "theirs\n");
+    t.app.set_tab(gitty::app::Tab::History);
+    t.ch('s');
+    settle_files(&mut t);
+    assert!(matches!(t.app.overlay, Some(gitty::app::Overlay::SaveConflict { .. })));
+    assert_eq!(t.app.tab, gitty::app::Tab::Files);
+    t.ch('o');
+    settle_files(&mut t);
+    assert_eq!(std::fs::read_to_string(f.path().join("race-2b7d.txt")).unwrap(), "mine base\n");
+    assert_eq!(t.app.tab, gitty::app::Tab::History, "the overwrite went on to the switch");
+}
+
+#[test]
+fn pasting_into_a_file_name_prompt() {
+    let f = files_fixture();
+    let mut t = files_tab(&f);
+    select(&mut t, "README.md");
+    t.ch('n');
+    t.app.handle_paste("docs/pasted.md");
+    assert_eq!(prompt_text(&t), "docs/pasted.md");
+}
+
+#[test]
+fn only_plain_text_can_be_edited_and_secrets_need_a_reveal() {
+    let f = files_fixture();
+    let mut t = viewing(&f, "data.bin");
+    t.ch('E');
+    assert!(!t.app.editing());
+    assert!(toast(&t).contains("binary"), "{}", toast(&t));
+    select(&mut t, "big.txt");
+    settle_files(&mut t);
+    t.ch('E');
+    assert!(toast(&t).contains("2 MiB"), "{}", toast(&t));
+    select(&mut t, ".env");
+    settle_files(&mut t);
+    t.ch('E');
+    assert!(!t.app.editing());
+    assert!(toast(&t).contains("reveal"), "{}", toast(&t));
+    t.ch('v');
+    settle_files(&mut t);
+    t.ch('E');
+    assert!(t.app.editing(), "revealed: editable");
+    f.write("latin1.txt", b"caf\xe9\n");
+    t.key(KeyCode::Esc);
+    // no watcher in tests: list the new file as a change on disk would
+    t.app.refresh_files();
+    settle_files(&mut t);
+    select(&mut t, "latin1.txt");
+    settle_files(&mut t);
+    t.ch('E');
+    assert!(toast(&t).contains("UTF-8"), "{}", toast(&t));
 }

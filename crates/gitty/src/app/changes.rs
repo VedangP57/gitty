@@ -196,6 +196,10 @@ impl App {
         if tab == self.tab {
             return;
         }
+        // an edit with unsaved changes is settled first; the switch follows the answer
+        if !self.leave_edit(super::fileops::AfterEdit::Tab(tab)) {
+            return;
+        }
         if tab == Tab::Files && self.workdir.is_none() {
             self.toast = Some(Toast { what: "Files needs a working tree (this is a bare repository)".into(), detail: String::new(), error: false });
             return;
@@ -434,6 +438,8 @@ impl App {
                     (r, _) => r,
                 };
                 self.conflict_write_settled(&op, result.is_ok());
+                self.save_done(&op, &result);
+                self.file_op_done(&op, result.is_ok());
                 match result {
                     _ if self.commit_done(&op, &result) => {}
                     // a discard whose copies did not go to the Trash says where they are
@@ -455,6 +461,7 @@ impl App {
                 }
             }
             Msg::StagedMarkers { op, id, files } => self.offer_continue_anyway(op, id, files),
+            Msg::SaveConflict { path } => self.save_conflict(path),
             Msg::HeadMessage { result } => self.install_head_message(result),
             Msg::StaleIndexLock { seen } => {
                 // queued like the other dialogs: it never replaces an open overlay

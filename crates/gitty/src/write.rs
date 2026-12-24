@@ -257,6 +257,19 @@ fn merge_note(name: &str, into: &str, outcome: &MergeOutcome) -> String {
     }
 }
 
+/// A save found the file changed on disk since the edit started: not a failure but a question
+/// (overwrite or reload). [`crate::exec`] turns it into [`crate::msg::Msg::SaveConflict`].
+#[derive(Debug)]
+pub struct ChangedOnDisk;
+
+impl std::fmt::Display for ChangedOnDisk {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the file changed on disk since you started editing it")
+    }
+}
+
+impl std::error::Error for ChangedOnDisk {}
+
 /// A merge left open on conflicts: not a failure but a question for the user. [`crate::exec`]
 /// turns it into [`crate::msg::Msg::Conflicted`].
 #[derive(Debug)]
@@ -382,6 +395,48 @@ pub fn run(h: &Handle, op: &WriteOp, log: &mut dyn FnMut(&str)) -> anyhow::Resul
             // write in place so the file keeps its mode, owner and inode
             std::fs::write(&full, bytes).with_context(|| format!("writing {path}"))?;
             return Ok(note);
+        }
+        WriteOp::CreateFile { path } => {
+            gitty_core::fs_ops::create_file(&workdir(h)?, path)?;
+        }
+        WriteOp::CreateDir { path } => {
+            gitty_core::fs_ops::create_dir(&workdir(h)?, path)?;
+        }
+        WriteOp::RenamePath { from, to } => {
+            gitty_core::fs_ops::rename(&workdir(h)?, from, to)?;
+        }
+        WriteOp::DuplicatePath { from, to } => {
+            gitty_core::fs_ops::duplicate(&workdir(h)?, from, to)?;
+        }
+        WriteOp::DeletePath { path } => {
+            let plan = gitty_core::fs_ops::plan_delete(&workdir(h)?, path)?;
+            // every copy is made before anything is removed: a failed copy deletes nothing
+            let mut fallback = None;
+            for f in &plan.files {
+                if let Some(dir) = to_trash(f).with_context(|| format!("copying {} to the Trash; nothing was deleted", f.display()))? {
+                    fallback = Some(dir);
+                }
+            }
+            gitty_core::fs_ops::remove(&plan).with_context(|| format!("deleting {path}"))?;
+            return Ok(fallback.map(|d| format!("The Trash is not writable: copies of the deleted files are in {}", d.display())));
+        }
+        WriteOp::SaveFile { path, bytes, expect } => {
+            let full = gitty_core::fs_ops::resolve(&workdir(h)?, path)?;
+            let meta = std::fs::symlink_metadata(&full).with_context(|| format!("{path} no longer exists; nothing was saved"))?;
+            if !meta.is_file() {
+                bail!("{path} is no longer a regular file; nothing was saved");
+            }
+            let now = std::fs::read(&full).with_context(|| format!("reading {path}"))?;
+            let mut note = None;
+            match expect {
+                Some(e) if BlobId::hash_of(&now) != *e => return Err(ChangedOnDisk.into()),
+                Some(_) => {}
+                // overwriting a newer version: it is kept in the Trash
+                None => note = fallback_note(to_trash(&full)?),
+            }
+            // in place, so the file keeps its mode, owner and inode
+            std::fs::write(&full, bytes).with_context(|| format!("writing {path}"))?;
+            return Ok(note.or_else(|| Some(format!("Saved {path}"))));
         }
         WriteOp::ResolveConflict { path, bytes, expect, left, .. } => {
             gitty_core::conflicts::write_resolved(&workdir(h)?, Path::new(path), *expect, bytes)?;

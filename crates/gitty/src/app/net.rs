@@ -81,6 +81,10 @@ impl App {
 
     /// `q`: with a job running in the foreground, ask first; a background fetch is just cancelled.
     pub fn request_quit(&mut self) {
+        // unsaved edits are settled first; quitting follows the answer
+        if !self.leave_edit(super::fileops::AfterEdit::Quit) {
+            return;
+        }
         match &self.net {
             Some(j) if !j.background => self.overlay = Some(Overlay::Quit { label: j.label.clone() }),
             _ => self.quit_now(),

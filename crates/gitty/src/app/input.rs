@@ -67,7 +67,8 @@ impl App {
                         _ => self.request_quit(),
                     };
                 }
-                KeyCode::Char('z') => return self.suspend = true,
+                // while editing it is undo
+                KeyCode::Char('z') if !(self.editing() && self.overlay.is_none()) => return self.suspend = true,
                 _ => {}
             }
         }
@@ -78,6 +79,9 @@ impl App {
         }
         if self.tab == Tab::Changes && self.focus == Focus::Commit {
             return self.commit_key(k);
+        }
+        if self.editing() {
+            return self.edit_key(k);
         }
         if self.search.bar.is_some() {
             return self.search_bar_key(k);
@@ -118,6 +122,12 @@ impl App {
             Action::RevealSecret => self.toggle_reveal(),
             Action::OpenEditor => self.files_edit(),
             Action::ToggleIgnored => self.toggle_ignored(),
+            Action::EditFile => self.start_edit(),
+            Action::FileNew => self.file_new(false),
+            Action::FileNewDir => self.file_new(true),
+            Action::FileRename => self.file_rename(),
+            Action::FileDuplicate => self.file_duplicate(),
+            Action::FileDelete => self.file_delete(),
             Action::FilesCollapse => self.files_collapse(),
             Action::FilesExpand => self.files_expand(),
             Action::Fetch => self.start_net(crate::msg::NetOp::Fetch),
@@ -346,6 +356,9 @@ impl App {
             Overlay::BranchPicker { query, sel } => self.picker_key(query, sel, k),
             Overlay::Switcher { query, sel } => self.switcher_key(query, sel, k),
             Overlay::NameInput { kind, input } => self.name_key(kind, input, k),
+            Overlay::FileName { kind, input } => self.file_name_key(kind, input, k),
+            Overlay::Unsaved { then } => self.unsaved_key(then, k),
+            Overlay::SaveConflict { path } => self.save_conflict_key(path, k),
             Overlay::DirtySwitch { name, remote, merge } => self.dirty_key(name, remote, merge, k),
             Overlay::Stashes { sel } => self.stashes_key(sel, k),
             Overlay::InProgress => self.operation_key(k),
@@ -565,6 +578,10 @@ impl App {
             return;
         }
         self.search.bar = None;
+        // while editing a click moves the cursor, or leaves editing first
+        if self.edit_click(x, y) {
+            return;
+        }
         // any click ends the selection on screen; one in a viewer's text may start the next
         self.text_sel = None;
         let double = self.note_click(x, y);

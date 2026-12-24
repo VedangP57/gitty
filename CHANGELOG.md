@@ -8,6 +8,13 @@ All notable changes to gitty are listed here. The format follows
 
 ### Added
 
+- Changing files from the Files tab: `n` new file, `N` new folder, `r` rename or move, `c`
+  duplicate and `d` delete (after asking; every file is copied to the Trash first). Names are paths
+  from the repository root; nothing is overwritten, paths cannot leave the work tree or touch
+  `.git`, and symlinks are handled as links.
+- `E` edits the shown file in place, with undo and redo, `ctrl-s` to save and a question before
+  unsaved changes are lost. A save keeps the file's mode and line endings and changes only what
+  was edited; a file that changed on disk meanwhile is not overwritten without asking.
 - Copying from the Files viewer and the diffs. Dragging over lines selects them (highlighted) and
   releasing copies them to the clipboard through OSC 52: the text only, without line numbers or
   `+`/`-` markers, a wrapped line as one line, and in split view only the dragged half. The

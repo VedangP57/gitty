@@ -98,6 +98,9 @@ pub fn draw_viewer(app: &mut App, buf: &mut Buffer, r: Rect) {
     if r.height == 0 || r.width == 0 {
         return;
     }
+    if app.files_tab.edit.is_some() {
+        return draw_editor(app, buf, r);
+    }
     let focused = app.focus == Focus::Diff;
     let body = Rect::new(r.x, r.y + 1, r.width, r.height.saturating_sub(1));
     let muted = base.fg(ui.muted);
@@ -164,6 +167,7 @@ pub fn draw_viewer(app: &mut App, buf: &mut Buffer, r: Rect) {
     let hscroll = u32::from(app.files_tab.hscroll);
     app.hits.viewer_rows = Some(body);
     app.hits.viewer_first = app.files_tab.vscroll;
+    app.hits.viewer_text_x = tx;
     let selected = match app.text_selection() {
         Some((SelPane::Viewer, lo, hi)) => Some(lo..=hi),
         _ => None,
@@ -197,6 +201,91 @@ pub fn draw_viewer(app: &mut App, buf: &mut Buffer, r: Rect) {
         edge_marks(buf, tx, y, body.right(), hscroll, &scratch, ui.muted);
         if selected.as_ref().is_some_and(|s| s.contains(&i)) {
             buf.set_style(Rect::new(tx, y, body.right().saturating_sub(tx), 1), Style::new().bg(ui.selection));
+        }
+    }
+}
+
+/// The viewer while `E` edits the file: the same gutter and colours, a cursor, and the title
+/// saying it is being edited (`●` once there are unsaved changes). Syntax colours show while
+/// the text is as it was read; they come back with the reload after a save.
+fn draw_editor(app: &mut App, buf: &mut Buffer, r: Rect) {
+    let theme = app.theme.clone();
+    let ui = &theme.ui;
+    let base = Style::new().bg(ui.bg).fg(ui.fg);
+    let Some((path, modified)) = app.edit_title() else { return };
+    let shown = if modified { format!("● {path}") } else { path };
+    title(app, buf, r, &shown, true, "  editing · ^S save · ^Z undo · Esc done");
+    let body = Rect::new(r.x, r.y + 1, r.width, r.height.saturating_sub(1));
+    if body.height == 0 {
+        return;
+    }
+    let tab = app.config.tab_size;
+    let hl = if modified { None } else { app.view_highlights() };
+    let syntax: Vec<Option<Style>> = if hl.is_some() { CAPTURES.iter().map(|c| theme.syntax.get(*c).map(|s| Style { bg: None, ..*s })).collect() } else { Vec::new() };
+    let Some(e) = app.files_tab.edit.as_ref() else { return };
+    let lines = e.buf.line_count();
+    let (cur_line, _) = e.buf.position();
+    let cur_col = e.buf.column(tab);
+    let digits = digits(lines as u32) as u16;
+    let tx = body.x + digits + 2;
+    let f = &mut app.files_tab;
+    f.vscroll = f.vscroll.min(lines.saturating_sub(1));
+    f.visible = body.right().saturating_sub(tx);
+    if let Some(e) = f.edit.as_mut().filter(|e| e.follow) {
+        e.follow = false;
+        let height = usize::from(body.height);
+        if cur_line < f.vscroll {
+            f.vscroll = cur_line;
+        } else if cur_line >= f.vscroll + height {
+            f.vscroll = cur_line + 1 - height;
+        }
+        let visible = u32::from(f.visible.max(1));
+        let h = u32::from(f.hscroll);
+        if cur_col < h {
+            f.hscroll = cur_col.saturating_sub(8) as u16;
+        } else if cur_col >= h + visible {
+            f.hscroll = (cur_col + 1 - visible).min(u32::from(u16::MAX)) as u16;
+        }
+    }
+    let (vscroll, hscroll) = (f.vscroll, u32::from(f.hscroll));
+    app.hits.viewer_rows = Some(body);
+    app.hits.viewer_first = vscroll;
+    app.hits.viewer_text_x = tx;
+    let Some(e) = app.files_tab.edit.as_ref() else { return };
+    let gutter = base.fg(theme.diff.lineno);
+    let mut scratch: Vec<Glyph> = Vec::new();
+    for k in 0..usize::from(body.height) {
+        let i = vscroll + k;
+        if i >= lines {
+            break;
+        }
+        let y = body.y + k as u16;
+        let n = (i + 1).to_string();
+        let num_st = if i == cur_line { base.fg(ui.accent) } else { gutter };
+        text(buf, body.x + 1 + digits.saturating_sub(width(&n)), y, tx, &n, num_st);
+        let line = e.buf.line(i).as_bytes();
+        layout_until(line, tab, hscroll + u32::from(body.right().saturating_sub(tx)) + 1, &mut scratch);
+        let syn: &[Span] = match &hl {
+            Some(h) if line.len() <= NO_SYNTAX_OVER => h.line(i as u32),
+            _ => &[],
+        };
+        glyphs(buf, tx, y, body.right(), hscroll, &scratch, |g| {
+            if g.ctrl {
+                return base.fg(ui.muted);
+            }
+            let j = syn.partition_point(|s| s.end <= g.byte);
+            match syn.get(j).filter(|s| s.start <= g.byte).and_then(|s| syntax.get(s.cap as usize).copied().flatten()) {
+                Some(cap) => base.patch(cap),
+                None => base,
+            }
+        });
+        edge_marks(buf, tx, y, body.right(), hscroll, &scratch, ui.muted);
+        if i == cur_line && cur_col >= hscroll {
+            let x = u32::from(tx) + cur_col - hscroll;
+            if x < u32::from(body.right()) {
+                let cell = &mut buf[(x as u16, y)];
+                cell.set_style(cell.style().add_modifier(Modifier::REVERSED));
+            }
         }
     }
 }

@@ -330,6 +330,40 @@ pub fn draw(app: &App, buf: &mut Buffer, area: Rect) {
                 text(buf, inner.x, inner.y + 2, inner.right(), hint, st.fg(ui.muted));
             }
         }
+        Overlay::FileName { kind, input } => {
+            let inner = boxed(app, buf, area, 72, 6, &kind.title());
+            // the text before the cursor is drawn so the cursor stays in the box
+            let (before, after) = input.text().split_at(input.cursor());
+            let room = inner.width.saturating_sub(3) as usize;
+            let shown_before = crate::text::tail_fit(before, room);
+            let x = spans(buf, inner.x, inner.y, inner.right(), &[("> ", st.fg(ui.accent)), (shown_before, st)]);
+            spans(buf, x, inner.y, inner.right(), &[(after, st)]);
+            if x < inner.right() {
+                buf[(x, inner.y)].set_style(st.add_modifier(Modifier::REVERSED));
+            }
+            if inner.height > 1 {
+                text(buf, inner.x, inner.y + 1, inner.right(), "a path from the repository root; missing folders are created", st.fg(ui.muted));
+            }
+            if inner.height > 2 {
+                text(buf, inner.x, inner.y + 2, inner.right(), "Enter confirm · Esc cancel", st.fg(ui.muted));
+            }
+        }
+        Overlay::Unsaved { .. } => {
+            let path = app.edit_title().map_or_else(String::new, |(p, _)| p);
+            let inner = boxed(app, buf, area, 64, 5, "Unsaved changes");
+            text(buf, inner.x, inner.y, inner.right(), &format!("{path} has unsaved changes"), st.fg(ui.warning).add_modifier(Modifier::BOLD));
+            if inner.height > 2 {
+                spans(buf, inner.x, inner.y + 2, inner.right(), &[("s", st.fg(ui.accent)), (" save · ", st), ("d", st.fg(ui.accent)), (" discard · ", st), ("Esc", st.fg(ui.accent)), (" keep editing", st)]);
+            }
+        }
+        Overlay::SaveConflict { path } => {
+            let inner = boxed(app, buf, area, 72, 6, "File changed on disk");
+            text(buf, inner.x, inner.y, inner.right(), &format!("{path} changed on disk since you started editing it"), st.fg(ui.warning).add_modifier(Modifier::BOLD));
+            text(buf, inner.x, inner.y + 1, inner.right(), "Overwriting keeps a copy of the version on disk in the Trash.", st.fg(ui.muted));
+            if inner.height > 3 {
+                spans(buf, inner.x, inner.y + 3, inner.right(), &[("o", st.fg(ui.accent)), (" overwrite · ", st), ("r", st.fg(ui.accent)), (" reload (drop your edits) · ", st), ("Esc", st.fg(ui.accent)), (" keep editing", st)]);
+            }
+        }
         Overlay::DirtySwitch { name, merge, .. } => {
             let (title, doing, verb, how) = if *merge {
                 ("Merge branch", format!("Merging {name} into {}", app.refs.as_ref().and_then(|r| r.head_branch()).unwrap_or("HEAD")), "merge", "git merges around the changes, or refuses.")

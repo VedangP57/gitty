@@ -272,3 +272,28 @@ fn b_opens_the_branch_picker_and_enter_switches_in_a_real_terminal() {
     p.master.write_all(b"q").unwrap();
     assert_eq!(p.exit_code(), 0);
 }
+
+/// Editing in the Files tab through a real terminal: ctrl-s reaches gitty (raw mode turns off
+/// XON/XOFF flow control) and the save lands on disk.
+#[test]
+fn files_tab_edit_saves_through_a_real_terminal() {
+    let f = repo();
+    let mut p = spawn(&f.path(), &[]);
+    p.wait_for("second commit");
+    p.master.write_all(b"3").unwrap();
+    p.wait_for("2 lines");
+    p.master.write_all(b"E").unwrap();
+    p.wait_for("editing");
+    // End, then type, then ctrl-s
+    p.master.write_all(b"\x1b[F").unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    p.master.write_all(b"!").unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    p.master.write_all(b"\x13").unwrap();
+    p.wait_for("Saved a.txt");
+    assert_eq!(std::fs::read_to_string(f.path().join("a.txt")).unwrap(), "one!\ntwo\n");
+    p.master.write_all(b"\x1b").unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    p.master.write_all(b"q").unwrap();
+    assert_eq!(p.exit_code(), 0);
+}

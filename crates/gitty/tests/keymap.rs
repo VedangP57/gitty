@@ -190,6 +190,29 @@ fn files_tab_keys_resolve_where_they_should() {
 }
 
 #[test]
+fn file_change_keys_resolve_in_the_files_tab_only() {
+    let m = Keymap::default();
+    let tree = State { tab: Tab::Files, focus: Focus::Files, compare: false, conflict: false };
+    let viewer = State { tab: Tab::Files, focus: Focus::Diff, compare: false, conflict: false };
+    let changes = State { tab: Tab::Changes, focus: Focus::Files, compare: false, conflict: false };
+    let shift = |c: char| KeyEvent::new(KeyCode::Char(c), KeyModifiers::SHIFT);
+    // E edits from either pane; in a diff it still shows the whole file
+    assert_eq!(m.resolve(&shift('E'), tree), Some(Action::EditFile));
+    assert_eq!(m.resolve(&shift('E'), viewer), Some(Action::EditFile));
+    assert_eq!(m.resolve(&shift('E'), history()), Some(Action::ExpandFile));
+    for (k, a) in [('n', Action::FileNew), ('r', Action::FileRename), ('c', Action::FileDuplicate), ('d', Action::FileDelete)] {
+        assert_eq!(m.resolve(&ev(KeyCode::Char(k)), tree), Some(a), "{k} in the tree");
+        assert_ne!(m.resolve(&ev(KeyCode::Char(k)), viewer), Some(a), "{k} is not a file change from the viewer");
+    }
+    assert_eq!(m.resolve(&shift('N'), tree), Some(Action::FileNewDir));
+    // the same letters keep their meaning elsewhere
+    assert_eq!(m.resolve(&ev(KeyCode::Char('d')), changes), Some(Action::Discard));
+    assert_eq!(m.resolve(&ev(KeyCode::Char('c')), changes), Some(Action::CommitBox));
+    assert_eq!(m.resolve(&ev(KeyCode::Char('n')), history()), Some(Action::NextMatch));
+    assert_eq!(m.resolve(&ev(KeyCode::Char('r')), history()), Some(Action::Scope));
+}
+
+#[test]
 fn y_copies_what_the_focused_pane_shows() {
     let m = Keymap::default();
     let s = |tab, focus| State { tab, focus, compare: false, conflict: false };

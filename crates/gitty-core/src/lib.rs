@@ -11,6 +11,7 @@ pub mod error;
 pub mod forge;
 pub mod git_bin;
 pub mod files;
+pub mod fs_ops;
 pub mod git_cli;
 pub mod graph;
 pub mod history;

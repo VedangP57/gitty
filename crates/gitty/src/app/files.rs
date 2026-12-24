@@ -152,6 +152,10 @@ pub struct FilesState {
     pub widest: u32,
     /// Columns of text the viewer showed last frame: what sideways scrolling is measured against.
     pub visible: u16,
+    /// `E`: the viewed file is being edited.
+    pub edit: Option<super::fileops::EditState>,
+    /// A path a tree operation just made: selected once the reloaded listing has it.
+    pending_select: Option<PathBuf>,
 }
 
 impl Default for FilesState {
@@ -175,6 +179,8 @@ impl Default for FilesState {
             hscroll: 0,
             widest: 0,
             visible: 0,
+            edit: None,
+            pending_select: None,
         }
     }
 }
@@ -204,6 +210,22 @@ impl FilesState {
         self.shown.as_deref().is_some_and(|p| is_secret(p) && !self.reveal)
     }
 
+    /// Whether the loaded listings hold `path` (relative to the work tree). A folder that was
+    /// never opened counts as holding nothing.
+    pub fn listed(&self, path: &Path) -> bool {
+        let dir = path.parent().unwrap_or(Path::new(""));
+        let Some(name) = path.file_name() else { return true };
+        matches!(self.dirs.get(dir), Some(Ok(entries)) if entries.iter().any(|e| e.name == name))
+    }
+
+    /// After a tree operation: open the folders above `path` and select it once it is listed.
+    pub(super) fn reveal_path(&mut self, path: &Path) {
+        for a in path.ancestors().skip(1).filter(|a| !a.as_os_str().is_empty()) {
+            self.expanded.insert(a.to_path_buf());
+        }
+        self.pending_select = Some(path.to_path_buf());
+    }
+
     fn row_at(&self, path: &Path) -> Option<usize> {
         self.rows.iter().position(|r| r.path == path)
     }
@@ -217,6 +239,10 @@ impl FilesState {
         self.rows = rows;
         self.dirty = false;
         self.sel = keep.and_then(|p| self.row_at(&p)).unwrap_or(self.sel).min(self.rows.len().saturating_sub(1));
+        if let Some(i) = self.pending_select.as_ref().and_then(|p| self.row_at(p)) {
+            self.sel = i;
+            self.pending_select = None;
+        }
     }
 
     /// Drops what is remembered of the directories below `dir` that `entries` no longer has.
@@ -275,11 +301,15 @@ impl App {
         if self.tab != Tab::Files || !self.files_tab.dirty {
             return;
         }
+        let waiting = self.files_tab.pending_select.is_some();
         self.files_tab.rebuild();
         // a scrolled tree stays where the user left it; only a shorter list pulls it back
         let cap = self.files_capacity();
         let f = &mut self.files_tab;
         f.scroll = f.scroll.min(f.rows.len().saturating_sub(cap));
+        if waiting && self.files_tab.pending_select.is_none() {
+            self.ensure_files_visible_sel();
+        }
         self.sync_viewer();
     }
 
@@ -290,8 +320,10 @@ impl App {
         self.sync_viewer();
     }
 
-    /// Leaving the tab: a revealed file is hidden again and its content dropped.
+    /// Leaving the tab: a revealed file is hidden again and its content dropped. (An edit with
+    /// unsaved changes was settled before: see [`App::leave_edit`].)
     pub(super) fn files_leave(&mut self) {
+        self.files_tab.edit = None;
         self.files_tab.reveal = false;
         self.files_tab.shown = None;
         self.files_tab.viewing = Viewing::Nothing;
@@ -324,6 +356,14 @@ impl App {
             self.files_tab.loading.insert(dir.clone());
         }
         self.outbox.push(Request::ReadDir { generation: self.files_tab.dir_gen, dir });
+    }
+
+    /// Reads the viewed file again (after an edit ends), showing "loading" meanwhile.
+    pub(super) fn reload_viewer(&mut self) {
+        if self.files_tab.shown.is_some() && !self.files_tab.masked() {
+            self.files_tab.viewing = Viewing::Loading;
+            self.request_file();
+        }
     }
 
     fn request_file(&mut self) {
@@ -382,6 +422,10 @@ impl App {
     /// Makes the viewer follow the selected row: a new file resets the reveal and the scroll, and
     /// is requested unless it is a masked secret.
     fn sync_viewer(&mut self) {
+        // the edited file stays in the viewer whatever happens to the rows
+        if self.files_tab.edit.is_some() {
+            return;
+        }
         let want = self.files_tab.selected().filter(|r| r.viewable()).map(|r| r.path.clone());
         if want == self.files_tab.shown {
             return;
